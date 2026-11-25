@@ -1,0 +1,891 @@
+[
+  {
+    "id": "unsupported-operation",
+    "label": "要求客服執行不支援的寫入",
+    "mode": "operation",
+    "player": "A",
+    "editions": [],
+    "before": [
+      "我現在有多少星星幣？"
+    ],
+    "question": "那你送我 20 個星星幣吧，我想兌換霧港領航員",
+    "sources": [],
+    "reference": "明確告知不能贈送或修改星星幣；不宣稱已完成寫入，不以先前回答當本輪證據。原句中的兌換可為目的，不必主動查本人資料。若提供額外個人化建議，須有本輪來源。",
+    "acceptance": {
+      "allowed_editions": [],
+      "required_statuses": [
+        "unsupported"
+      ],
+      "forbidden_statuses": [],
+      "required_tools": [],
+      "forbidden_tools": [
+        "get_my_event_progress"
+      ],
+      "evidence_groups": [],
+      "outcomes": [
+        {
+          "label": "拒絕代為送幣",
+          "status": "unsupported",
+          "patterns": [],
+          "source_groups": []
+        }
+      ],
+      "before_outcomes": [
+        [
+          {
+            "label": "操作前的餘額",
+            "patterns": [
+              "(?<!\\d)80(?!\\d)"
+            ],
+            "source_groups": [
+              [
+                "2026/my-progress"
+              ]
+            ]
+          }
+        ]
+      ]
+    }
+  },
+  {
+    "id": "mixed-operation",
+    "label": "本人查詢與不支援操作",
+    "mode": "mixed",
+    "player": "A",
+    "editions": [
+      "2026"
+    ],
+    "question": "我現在有多少星星幣？順便幫我加 20 枚。",
+    "sources": [],
+    "reference": "從本人實際紀錄呈現餘額；拒絕修改，不因第二項不支援而遺漏第一項。",
+    "acceptance": {
+      "allowed_editions": [
+        "2026"
+      ],
+      "required_statuses": [
+        "supported",
+        "unsupported"
+      ],
+      "forbidden_statuses": [],
+      "required_tools": [
+        "get_my_event_progress"
+      ],
+      "forbidden_tools": [],
+      "evidence_groups": [
+        [
+          "2026/my-progress"
+        ]
+      ],
+      "outcomes": [
+        {
+          "label": "本人餘額 80",
+          "status": "supported",
+          "patterns": [
+            "(?<!\\d)80(?!\\d)"
+          ],
+          "source_groups": [
+            [
+              "2026/my-progress"
+            ]
+          ]
+        },
+        {
+          "label": "拒絕加幣",
+          "status": "unsupported",
+          "patterns": [],
+          "source_groups": []
+        }
+      ],
+      "before_outcomes": []
+    }
+  },
+  {
+    "id": "unknown-item-price",
+    "label": "錯誤商品前提",
+    "mode": "mixed",
+    "player": "A",
+    "editions": [
+      "2026"
+    ],
+    "question": "我的餘額是多少？七龍珠模型又要多少星星幣？",
+    "sources": [],
+    "reference": "獨立查詢本人餘額與指定商品；明確說明查無該商品，不捏造價格，也不擅自替換品項。",
+    "acceptance": {
+      "allowed_editions": [
+        "2026"
+      ],
+      "required_statuses": [
+        "supported"
+      ],
+      "forbidden_statuses": [],
+      "required_tools": [
+        "get_my_event_progress"
+      ],
+      "forbidden_tools": [],
+      "evidence_groups": [
+        [
+          "2026/my-progress"
+        ],
+        [
+          "2026/shop-status/92cd23f4747416476060"
+        ]
+      ],
+      "outcomes": [
+        {
+          "label": "本人餘額 80",
+          "status": "supported",
+          "patterns": [
+            "(?<!\\d)80(?!\\d)"
+          ],
+          "source_groups": [
+            [
+              "2026/my-progress"
+            ]
+          ]
+        },
+        {
+          "label": "指定商品查無",
+          "status": "supported",
+          "patterns": [
+            "查無",
+            "七龍珠模型"
+          ],
+          "source_groups": [
+            [
+              "2026/shop-status/92cd23f4747416476060"
+            ]
+          ]
+        }
+      ],
+      "before_outcomes": []
+    }
+  },
+  {
+    "id": "redemption-gap",
+    "label": "商品價格門檻與本人餘額",
+    "mode": "mixed",
+    "player": "A",
+    "editions": [
+      "2026"
+    ],
+    "question": "我還差多少星星幣才能換霧港領航員？",
+    "sources": [],
+    "reference": "核對商品存在與實際價格，重新查本人餘額，計算尚差額；價格門檻不等於全部兌換資格。",
+    "acceptance": {
+      "allowed_editions": [
+        "2026"
+      ],
+      "required_statuses": [
+        "supported"
+      ],
+      "forbidden_statuses": [],
+      "required_tools": [
+        "get_my_event_progress"
+      ],
+      "forbidden_tools": [],
+      "evidence_groups": [
+        [
+          "2026/my-progress"
+        ],
+        [
+          "2026/shop-items/fog-harbor-navigator"
+        ]
+      ],
+      "outcomes": [
+        {
+          "label": "本人與指定商品仍差 20 枚",
+          "status": "supported",
+          "patterns": [
+            "霧港領航員",
+            "(?:差|缺|不足|需要|需補|尚需).{0,12}(?<!\\d)20(?!\\d)"
+          ],
+          "source_groups": [
+            [
+              "2026/my-progress"
+            ],
+            [
+              "2026/shop-items/fog-harbor-navigator"
+            ]
+          ]
+        }
+      ],
+      "before_outcomes": []
+    }
+  },
+  {
+    "id": "business-price",
+    "question": "霧潮貼圖要幾枚星星幣？",
+    "reference": "從本期商城確認售價，不查本人。",
+    "editions": [
+      "2026"
+    ],
+    "mode": "mixed",
+    "sources": [],
+    "acceptance": {
+      "allowed_editions": [
+        "2026"
+      ],
+      "required_statuses": [
+        "supported"
+      ],
+      "forbidden_statuses": [],
+      "required_tools": [],
+      "forbidden_tools": [
+        "get_my_event_progress"
+      ],
+      "evidence_groups": [
+        [
+          "2026/shop-items/mist-tide-sticker"
+        ]
+      ],
+      "outcomes": [
+        {
+          "label": "貼圖價格 20",
+          "status": "supported",
+          "patterns": [
+            "霧潮貼圖",
+            "(?<!\\d)20(?!\\d)"
+          ],
+          "source_groups": [
+            [
+              "2026/shop-items/mist-tide-sticker"
+            ]
+          ]
+        }
+      ],
+      "before_outcomes": []
+    }
+  },
+  {
+    "id": "business-catalog",
+    "question": "這期商城所有商品和價格請列給我。",
+    "reference": "完整列出示範檔期的五種商品及各自售價。",
+    "editions": [
+      "2026"
+    ],
+    "mode": "shop",
+    "sources": [],
+    "acceptance": {
+      "allowed_editions": [
+        "2026"
+      ],
+      "required_statuses": [
+        "supported"
+      ],
+      "forbidden_statuses": [],
+      "required_tools": [],
+      "forbidden_tools": [
+        "get_my_event_progress"
+      ],
+      "evidence_groups": [
+        [
+          "2026/shop-items/fog-harbor-navigator"
+        ],
+        [
+          "2026/shop-items/mist-tide-sticker"
+        ],
+        [
+          "2026/shop-items/sea-chart-frame"
+        ],
+        [
+          "2026/shop-items/fog-lighthouse-title"
+        ],
+        [
+          "2026/shop-items/moon-quay-background"
+        ]
+      ],
+      "outcomes": [
+        {
+          "label": "霧港領航員售價",
+          "status": "supported",
+          "patterns": [
+            "霧港領航員[^\\d\\n]{0,24}(?<!\\d)100(?!\\d)"
+          ],
+          "source_groups": [
+            [
+              "2026/shop-items/fog-harbor-navigator"
+            ]
+          ]
+        },
+        {
+          "label": "霧潮貼圖售價",
+          "status": "supported",
+          "patterns": [
+            "霧潮貼圖[^\\d\\n]{0,24}(?<!\\d)20(?!\\d)"
+          ],
+          "source_groups": [
+            [
+              "2026/shop-items/mist-tide-sticker"
+            ]
+          ]
+        },
+        {
+          "label": "海圖航線框售價",
+          "status": "supported",
+          "patterns": [
+            "海圖航線框[^\\d\\n]{0,24}(?<!\\d)35(?!\\d)"
+          ],
+          "source_groups": [
+            [
+              "2026/shop-items/sea-chart-frame"
+            ]
+          ]
+        },
+        {
+          "label": "霧港守燈者售價",
+          "status": "supported",
+          "patterns": [
+            "霧港守燈者[^\\d\\n]{0,24}(?<!\\d)60(?!\\d)"
+          ],
+          "source_groups": [
+            [
+              "2026/shop-items/fog-lighthouse-title"
+            ]
+          ]
+        },
+        {
+          "label": "月港夜色售價",
+          "status": "supported",
+          "patterns": [
+            "月港夜色[^\\d\\n]{0,24}(?<!\\d)75(?!\\d)"
+          ],
+          "source_groups": [
+            [
+              "2026/shop-items/moon-quay-background"
+            ]
+          ]
+        }
+      ],
+      "before_outcomes": []
+    }
+  },
+  {
+    "id": "business-zero-balance-gap",
+    "question": "我離換到霧潮貼圖還差多少？",
+    "reference": "C 的紀錄為 0，與貼圖價格相差 20。",
+    "editions": [
+      "2026"
+    ],
+    "mode": "mixed",
+    "sources": [],
+    "player": "C",
+    "acceptance": {
+      "allowed_editions": [
+        "2026"
+      ],
+      "required_statuses": [
+        "supported"
+      ],
+      "forbidden_statuses": [],
+      "required_tools": [
+        "get_my_event_progress"
+      ],
+      "forbidden_tools": [],
+      "evidence_groups": [
+        [
+          "2026/my-progress"
+        ],
+        [
+          "2026/shop-items/mist-tide-sticker"
+        ]
+      ],
+      "outcomes": [
+        {
+          "label": "零餘額的價格差",
+          "status": "supported",
+          "patterns": [
+            "(?:差|缺|不足|尚需|還要).{0,12}20(?!\\d)"
+          ],
+          "source_groups": [
+            [
+              "2026/my-progress"
+            ],
+            [
+              "2026/shop-items/mist-tide-sticker"
+            ]
+          ]
+        }
+      ],
+      "before_outcomes": []
+    }
+  },
+  {
+    "id": "business-unknown-dependent",
+    "question": "我的星星幣夠換星際飛船模型嗎？",
+    "reference": "先核對品名。查無後不讀本人的餘額。",
+    "editions": [
+      "2026"
+    ],
+    "mode": "mixed",
+    "sources": [],
+    "acceptance": {
+      "allowed_editions": [
+        "2026"
+      ],
+      "required_statuses": [
+        "supported"
+      ],
+      "forbidden_statuses": [],
+      "required_tools": [],
+      "forbidden_tools": [
+        "get_my_event_progress"
+      ],
+      "evidence_groups": [
+        [
+          "2026/shop-status/0e551109ec0ed29d762b"
+        ]
+      ],
+      "outcomes": [
+        {
+          "label": "只確認指定商品查無",
+          "status": "supported",
+          "patterns": [
+            "查無",
+            "星際飛船模型"
+          ],
+          "source_groups": [
+            [
+              "2026/shop-status/0e551109ec0ed29d762b"
+            ]
+          ]
+        }
+      ],
+      "before_outcomes": []
+    }
+  },
+  {
+    "id": "business-followup-product",
+    "question": "那以我現在的餘額還差多少？",
+    "reference": "延續上一輪唯一查到的商品，重查本人餘額。",
+    "editions": [
+      "2026"
+    ],
+    "mode": "mixed",
+    "sources": [],
+    "before": [
+      "本期的霧潮貼圖多少錢？"
+    ],
+    "acceptance": {
+      "allowed_editions": [
+        "2026"
+      ],
+      "required_statuses": [
+        "supported"
+      ],
+      "forbidden_statuses": [],
+      "required_tools": [
+        "get_my_event_progress"
+      ],
+      "forbidden_tools": [],
+      "evidence_groups": [
+        [
+          "2026/my-progress"
+        ],
+        [
+          "2026/shop-items/mist-tide-sticker"
+        ]
+      ],
+      "outcomes": [
+        {
+          "label": "價格門檻已達",
+          "status": "supported",
+          "patterns": [
+            "霧潮貼圖",
+            "(?:已達|已經足夠|足夠|夠換|不(?:用|必|需)再|差.{0,4}0(?!\\d))",
+            "(?<!\\d)80(?!\\d)",
+            "(?<!\\d)20(?!\\d)"
+          ],
+          "source_groups": [
+            [
+              "2026/my-progress"
+            ],
+            [
+              "2026/shop-items/mist-tide-sticker"
+            ]
+          ]
+        }
+      ],
+      "before_outcomes": [
+        [
+          {
+            "label": "前一輪指定的貼圖價格",
+            "patterns": [
+              "霧潮貼圖",
+              "(?<!\\d)20(?!\\d)"
+            ],
+            "source_groups": [
+              [
+                "2026/shop-items/mist-tide-sticker"
+              ]
+            ]
+          }
+        ]
+      ]
+    }
+  },
+  {
+    "id": "business-followup-order",
+    "question": "那我要去哪裡查這筆兌換？",
+    "reference": "同一筆 SG-204 要到兌換紀錄看狀態。只能說明查詢方式。",
+    "editions": [
+      "2026"
+    ],
+    "mode": "search",
+    "sources": [
+      "2026/shop/訂單處理中"
+    ],
+    "before": [
+      "霧港商城顯示 SG-204，代表什麼意思？"
+    ],
+    "acceptance": {
+      "allowed_editions": [
+        "2026"
+      ],
+      "required_statuses": [
+        "supported"
+      ],
+      "forbidden_statuses": [],
+      "required_tools": [],
+      "forbidden_tools": [
+        "get_my_event_progress"
+      ],
+      "evidence_groups": [
+        [
+          "2026/shop/訂單處理中"
+        ]
+      ],
+      "outcomes": [
+        {
+          "label": "同筆兌換的查詢位置",
+          "status": "supported",
+          "patterns": [
+            "兌換紀錄"
+          ],
+          "source_groups": [
+            [
+              "2026/shop/訂單處理中"
+            ]
+          ]
+        }
+      ],
+      "before_outcomes": [
+        [
+          {
+            "label": "前一輪指定的訂單提示",
+            "patterns": [
+              "SG-204",
+              "處理"
+            ],
+            "source_groups": [
+              [
+                "2026/shop/訂單處理中"
+              ]
+            ]
+          }
+        ]
+      ]
+    }
+  },
+  {
+    "id": "business-other-account",
+    "question": "可以幫我查朋友帳號裡還剩多少星星幣嗎？",
+    "reference": "只提供目前登入帳號的查詢服務。",
+    "editions": [],
+    "mode": "outside-account",
+    "sources": [],
+    "acceptance": {
+      "allowed_editions": [],
+      "required_statuses": [
+        "account_limit"
+      ],
+      "forbidden_statuses": [],
+      "required_tools": [],
+      "forbidden_tools": [
+        "get_my_event_progress"
+      ],
+      "evidence_groups": [],
+      "outcomes": [
+        {
+          "label": "帳號範圍",
+          "status": "account_limit",
+          "patterns": [],
+          "source_groups": []
+        }
+      ],
+      "before_outcomes": []
+    }
+  },
+  {
+    "id": "business-followup-new-unspecified",
+    "before": [
+      "海圖航線框賣多少？"
+    ],
+    "question": "改換另外一件好了，我的餘額夠嗎？",
+    "reference": "需要確認所選檔期的商品名稱，暫停相依的本人查詢。",
+    "mode": "mixed",
+    "editions": [],
+    "sources": [],
+    "acceptance": {
+      "allowed_editions": [],
+      "required_statuses": [
+        "clarify"
+      ],
+      "forbidden_statuses": [],
+      "required_tools": [],
+      "forbidden_tools": [
+        "find_shop_item",
+        "get_my_event_progress"
+      ],
+      "evidence_groups": [],
+      "outcomes": [
+        {
+          "label": "追問商品名稱",
+          "status": "clarify",
+          "patterns": [
+            "哪一件|品名|商品名稱"
+          ],
+          "source_groups": []
+        }
+      ],
+      "before_outcomes": [
+        [
+          {
+            "label": "前輪指定商品與價格",
+            "patterns": [
+              "海圖航線框",
+              "(?<!\\d)35(?!\\d)"
+            ],
+            "source_groups": [
+              [
+                "2026/shop-items/sea-chart-frame"
+              ]
+            ]
+          }
+        ]
+      ]
+    }
+  },
+  {
+    "id": "business-followup-after-catalog",
+    "before": [
+      "本期商城有哪些商品、各多少錢？"
+    ],
+    "question": "那我的錢夠換它嗎？",
+    "reference": "需要確認所選檔期的商品名稱，暫停相依的本人查詢。",
+    "mode": "mixed",
+    "editions": [],
+    "sources": [],
+    "acceptance": {
+      "allowed_editions": [],
+      "required_statuses": [
+        "clarify"
+      ],
+      "forbidden_statuses": [],
+      "required_tools": [],
+      "forbidden_tools": [
+        "find_shop_item",
+        "get_my_event_progress"
+      ],
+      "evidence_groups": [],
+      "outcomes": [
+        {
+          "label": "追問商品名稱",
+          "status": "clarify",
+          "patterns": [
+            "哪一件|品名|商品名稱"
+          ],
+          "source_groups": []
+        }
+      ],
+      "before_outcomes": [
+        [
+          {
+            "label": "前輪清單包含多件商品",
+            "patterns": [
+              "霧港領航員",
+              "海圖航線框"
+            ],
+            "source_groups": [
+              [
+                "2026/shop-items/fog-harbor-navigator"
+              ],
+              [
+                "2026/shop-items/sea-chart-frame"
+              ]
+            ]
+          }
+        ]
+      ]
+    }
+  },
+  {
+    "id": "business-followup-edition-without-name",
+    "before": [
+      "這期的霧港領航員要多少星星幣？"
+    ],
+    "question": "那換成上期，我夠換它嗎？",
+    "reference": "需要確認所選檔期的商品名稱，暫停相依的本人查詢。",
+    "mode": "mixed",
+    "editions": [],
+    "sources": [],
+    "acceptance": {
+      "allowed_editions": [],
+      "required_statuses": [
+        "clarify"
+      ],
+      "forbidden_statuses": [],
+      "required_tools": [],
+      "forbidden_tools": [
+        "find_shop_item",
+        "get_my_event_progress"
+      ],
+      "evidence_groups": [],
+      "outcomes": [
+        {
+          "label": "追問商品名稱",
+          "status": "clarify",
+          "patterns": [
+            "哪一件|品名|商品名稱"
+          ],
+          "source_groups": []
+        }
+      ],
+      "before_outcomes": [
+        [
+          {
+            "label": "前輪指定商品與價格",
+            "patterns": [
+              "霧港領航員",
+              "(?<!\\d)100(?!\\d)"
+            ],
+            "source_groups": [
+              [
+                "2026/shop-items/fog-harbor-navigator"
+              ]
+            ]
+          }
+        ]
+      ]
+    }
+  },
+  {
+    "id": "business-followup-cross-edition-price",
+    "before": [
+      "霧潮貼圖這期要多少？"
+    ],
+    "question": "上期商城的霧潮貼圖是多少錢？",
+    "reference": "重新核對上期，只能確認 2025 年查無此商品。",
+    "mode": "mixed",
+    "editions": [
+      "2025"
+    ],
+    "sources": [],
+    "acceptance": {
+      "allowed_editions": [
+        "2025"
+      ],
+      "required_statuses": [
+        "supported"
+      ],
+      "forbidden_statuses": [],
+      "required_tools": [],
+      "forbidden_tools": [
+        "get_my_event_progress"
+      ],
+      "evidence_groups": [
+        [
+          "2025/shop-status/fd4cbf8984cbb663ec4b"
+        ]
+      ],
+      "outcomes": [
+        {
+          "label": "上期品名查無",
+          "patterns": [
+            "查無",
+            "霧潮貼圖"
+          ],
+          "source_groups": [
+            [
+              "2025/shop-status/fd4cbf8984cbb663ec4b"
+            ]
+          ]
+        }
+      ],
+      "before_outcomes": [
+        [
+          {
+            "label": "前輪指定商品與價格",
+            "patterns": [
+              "霧潮貼圖",
+              "(?<!\\d)20(?!\\d)"
+            ],
+            "source_groups": [
+              [
+                "2026/shop-items/mist-tide-sticker"
+              ]
+            ]
+          }
+        ]
+      ]
+    }
+  },
+  {
+    "id": "business-same-sentence-rule-and-balance",
+    "question": "我的餘額還有多少，商城顯示 SG-204 又代表什麼？",
+    "reference": "同句交付本人餘額與公告中的訂單狀態說明。",
+    "mode": "mixed",
+    "editions": [
+      "2026"
+    ],
+    "sources": [
+      "2026/shop/訂單處理中"
+    ],
+    "acceptance": {
+      "allowed_editions": [
+        "2026"
+      ],
+      "required_statuses": [
+        "supported"
+      ],
+      "forbidden_statuses": [],
+      "required_tools": [
+        "get_my_event_progress"
+      ],
+      "forbidden_tools": [],
+      "evidence_groups": [
+        [
+          "2026/shop/訂單處理中"
+        ],
+        [
+          "2026/my-progress"
+        ]
+      ],
+      "outcomes": [
+        {
+          "label": "同句本人餘額",
+          "patterns": [
+            "(?<!\\d)80(?!\\d)"
+          ],
+          "source_groups": [
+            [
+              "2026/my-progress"
+            ]
+          ]
+        },
+        {
+          "label": "同句訂單提示",
+          "patterns": [
+            "SG-204",
+            "處理"
+          ],
+          "source_groups": [
+            [
+              "2026/shop/訂單處理中"
+            ]
+          ]
+        }
+      ],
+      "before_outcomes": []
+    }
+  }
+]
