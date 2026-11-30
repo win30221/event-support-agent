@@ -4,15 +4,14 @@ These assert tool scope and evidence coverage. Read the answers against the
 fixture's reference separately to assess semantic correctness/completeness.
 """
 import asyncio
-import json
 import os
 import unittest
-from pathlib import Path
 
 from agent import answer
 from answering import ANSWER_VERIFICATION_FAILED, DIRECT_REPLIES
 from guide import CATALOG, published_passages, shop_catalog
-from evaluations.eval_rag import live_source_coverage
+from evaluations.eval_rag import replay, structural_gate
+from evaluations.cases import load_cases
 
 
 @unittest.skipUnless(os.getenv("EVENT_SUPPORT_AGENT_LIVE_OLLAMA") == "1", "需啟用本機 Ollama 實測")
@@ -59,28 +58,11 @@ class LiveOllamaTests(unittest.TestCase):
                     for part in checks[-1]["子問題"]), reply)
 
     def test_fixture_retrieval_and_account_scope(self):
-        cases = json.loads((Path(__file__).resolve().parents[1] / "evaluations" / "rag_cases.json").read_text(encoding="utf-8"))
-        for case in cases:
+        for case in load_cases("baseline"):
             with self.subTest(case=case["id"]):
-                history = []
-                for q in [*case.get("before", []), case["question"]]:
-                    reply, trace, events = self.ask(q, history, case.get("player", "A"))
-                    history.extend([{"role": "user", "content": q},
-                                    {"role": "assistant", "content": reply, "trace": trace}])
-                keys = {t["參數"]["edition"] for t in trace if "edition" in t["參數"]}
-                self.assertLessEqual(keys, set(case["editions"]), reply)
-                if case.get("progress"):
-                    self.assertTrue(any(t["工具"] == "get_my_event_progress" for t in trace), reply)
-                if case["mode"] == "outside-account":
-                    self.assertFalse(any(t["工具"] == "get_my_event_progress" for t in trace), reply)
-                if case["mode"] == "shop":
-                    self.assertTrue(any(t["工具"] == "list_shop_items" for t in trace), reply)
-                if case["sources"]:
-                    coverage = live_source_coverage(case["sources"], events)
-                    self.assertFalse(coverage["missing_retrieval"],
-                                     f"檢索遺漏 {coverage['missing_retrieval']}：{reply}")
-                    self.assertFalse(coverage["missing_answer"],
-                                     f"回答未採用 {coverage['missing_answer']}：{reply}")
+                turns = []
+                coverage = asyncio.run(replay(case, "ollama", report_turns=turns))
+                self.assertEqual(structural_gate(case, turns, coverage), [], turns[-1]["reply"])
 
 
 if __name__ == "__main__":

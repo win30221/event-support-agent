@@ -141,7 +141,7 @@ class BusinessReplyTests(OfflineTests):
 
     def test_batch_rejects_balance_only_and_citations_without_delivered_facts(self):
         from pathlib import Path
-        cases = json.loads((Path(__file__).resolve().parents[1] / "evaluations/business_cases.json").read_text())
+        cases = json.loads((Path(__file__).resolve().parents[1] / "evaluations/business_cases.json").read_text(encoding="utf-8"))
         balance = {"判定": "supported", "問題": "我的餘額與差額 20？", "呈現主張": "餘額 80 枚",
                    "採用段落": [{"id": "2026/my-progress", "quote": "80"}]}
         turn = {"reply": "餘額 80 枚", "checks": [{"子問題": [balance]}],

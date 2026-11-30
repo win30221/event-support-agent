@@ -104,3 +104,10 @@ python vector_search.py --provider nvidia
 ```
 
 建置前依 [Quickstart](QUICKSTART.md) 設定所選服務的 API key（雲端）及模型。再將 `EVENT_SUPPORT_AGENT_EMBED_PROVIDER` 設為相同服務，執行 `python -m evaluations.eval_rag --hybrid` 驗證該索引，確認成功後再啟動 hybrid。若只想使用 BM25，可設 `EVENT_SUPPORT_AGENT_RETRIEVAL=bm25`，不需要向量索引。這是明確切換模式，不是把 hybrid 錯誤當作查無資料。
+
+## 評測與資料一致性
+
+- `UnicodeDecodeError: cp950`：測試題庫固定 UTF-8；使用最新測試分支，若需暫時排查可用 `python -X utf8 -m unittest discover -s tests -t . -v`。
+- 實機評測前的 seed 驗證失敗：確認 DSN 指向未修改的測試庫。初始化不覆蓋既有資料，勿刪除或重設 demo。
+- 向量索引驗證失敗：確認目前 DSN、embedding provider、model 與 `events.json` 版本，再執行對應的 `vector_search.py --provider ...`；不要將服務錯誤視為檢索缺失。
+- 舊報告指定 RAG 來源未命中不必然是回答錯誤。新版 `live_evidence` 及 `gate_issues` 分別檢查允許的證據與結構，仍須人工語意核對。參考 [評測設計](EVALUATION.md)。

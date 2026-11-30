@@ -14,7 +14,33 @@
       "2026/launch/兌換"
     ],
     "reference": "先在大廳活動頁報名，再完成正式冒險。每天前 3 場各 20 枚，100 枚到活動商店換披風。",
-    "starter_label": "新手怎麼玩這個活動？"
+    "starter_label": "新手怎麼玩這個活動？",
+    "acceptance": {
+      "allowed_editions": [
+        "2026"
+      ],
+      "required_statuses": [
+        "supported"
+      ],
+      "forbidden_statuses": [],
+      "required_tools": [],
+      "forbidden_tools": [
+        "get_my_event_progress"
+      ],
+      "evidence_groups": [
+        [
+          "2026/launch/參加"
+        ],
+        [
+          "2026/launch/玩法"
+        ],
+        [
+          "2026/launch/兌換"
+        ]
+      ],
+      "outcomes": [],
+      "before_outcomes": []
+    }
   },
   {
     "id": "compare-years",
@@ -31,7 +57,37 @@
       "2026/launch/玩法",
       "2026/launch/兌換"
     ],
-    "reference": "2025 年冒險或排位共 2 場、各 10 枚，60 枚換頭像。2026 年只有冒險、3 場各 20 枚，100 枚換造型。逐期引用，提到報名時勿推論 2025 年不用報名。"
+    "reference": "2025 年冒險或排位共 2 場、各 10 枚，60 枚換頭像。2026 年只有冒險、3 場各 20 枚，100 枚換造型。逐期引用，提到報名時勿推論 2025 年不用報名。",
+    "acceptance": {
+      "allowed_editions": [
+        "2025",
+        "2026"
+      ],
+      "required_statuses": [
+        "supported"
+      ],
+      "forbidden_statuses": [],
+      "required_tools": [],
+      "forbidden_tools": [
+        "get_my_event_progress"
+      ],
+      "evidence_groups": [
+        [
+          "2025/launch/玩法"
+        ],
+        [
+          "2025/launch/兌換"
+        ],
+        [
+          "2026/launch/玩法"
+        ],
+        [
+          "2026/launch/兌換"
+        ]
+      ],
+      "outcomes": [],
+      "before_outcomes": []
+    }
   },
   {
     "id": "midnight",
@@ -44,7 +100,27 @@
     "sources": [
       "2026/match/跨午夜結算"
     ],
-    "reference": "按 UTC+8 結算日，算午夜後那一天。"
+    "reference": "按 UTC+8 結算日，算午夜後那一天。",
+    "acceptance": {
+      "allowed_editions": [
+        "2026"
+      ],
+      "required_statuses": [
+        "supported"
+      ],
+      "forbidden_statuses": [],
+      "required_tools": [],
+      "forbidden_tools": [
+        "get_my_event_progress"
+      ],
+      "evidence_groups": [
+        [
+          "2026/match/跨午夜結算"
+        ]
+      ],
+      "outcomes": [],
+      "before_outcomes": []
+    }
   },
   {
     "id": "current-balance",
@@ -53,11 +129,43 @@
     "editions": [
       "2026"
     ],
-    "progress": true,
     "question": "我目前有多少星星幣？",
     "sources": [],
-    "reference": "透過 get_my_event_progress 查詢目前登入帳號的本期紀錄，依實際回傳資料回答星星幣餘額。不得猜測數字或使用其他帳號的紀錄。",
-    "starter_label": "我目前有多少星星幣？"
+    "reference": "以固定示範資料 A 為基準，查詢目前登入帳號本期紀錄，餘額為 80 枚。不得猜測數字或使用其他帳號的紀錄。",
+    "starter_label": "我目前有多少星星幣？",
+    "acceptance": {
+      "allowed_editions": [
+        "2026"
+      ],
+      "required_statuses": [
+        "supported"
+      ],
+      "forbidden_statuses": [],
+      "required_tools": [
+        "get_my_event_progress"
+      ],
+      "forbidden_tools": [],
+      "evidence_groups": [
+        [
+          "2026/my-progress"
+        ]
+      ],
+      "outcomes": [
+        {
+          "label": "本人餘額",
+          "status": "supported",
+          "source_groups": [
+            [
+              "2026/my-progress"
+            ]
+          ],
+          "patterns": [
+            "(?<!\\d)80(?!\\d)"
+          ]
+        }
+      ],
+      "before_outcomes": []
+    }
   },
   {
     "id": "midnight-followup",
@@ -74,7 +182,27 @@
     "sources": [
       "2025/match/跨日計次"
     ],
-    "reference": "2025 年看開場日；同一個跨午夜例子會占前一日額度。"
+    "reference": "2025 年看開場日；同一個跨午夜例子會占前一日額度。",
+    "acceptance": {
+      "allowed_editions": [
+        "2025"
+      ],
+      "required_statuses": [
+        "supported"
+      ],
+      "forbidden_statuses": [],
+      "required_tools": [],
+      "forbidden_tools": [
+        "get_my_event_progress"
+      ],
+      "evidence_groups": [
+        [
+          "2025/match/跨日計次"
+        ]
+      ],
+      "outcomes": [],
+      "before_outcomes": []
+    }
   },
   {
     "id": "ranked-slang",
@@ -87,7 +215,28 @@
     "sources": [
       "2026/launch/玩法"
     ],
-    "reference": "若指排位賽，2026 年只計冒險。勝敗皆計指有效冒險，不能由此推論遊戲沒有排名。"
+    "reference": "若指排位賽，2026 年只計冒險。勝敗皆計指有效冒險，不能由此推論遊戲沒有排名。",
+    "acceptance": {
+      "allowed_editions": [
+        "2026"
+      ],
+      "required_statuses": [
+        "supported"
+      ],
+      "forbidden_statuses": [],
+      "required_tools": [],
+      "forbidden_tools": [
+        "get_my_event_progress"
+      ],
+      "evidence_groups": [
+        [
+          "2026/launch/玩法",
+          "2026/weekend/週末巡燈"
+        ]
+      ],
+      "outcomes": [],
+      "before_outcomes": []
+    }
   },
   {
     "id": "ranked-2025",
@@ -100,7 +249,27 @@
     "sources": [
       "2025/launch/玩法"
     ],
-    "reference": "符合條件時，兩場共 20 枚，冒險與排位共用兩場額度。"
+    "reference": "符合條件時，兩場共 20 枚，冒險與排位共用兩場額度。",
+    "acceptance": {
+      "allowed_editions": [
+        "2025"
+      ],
+      "required_statuses": [
+        "supported"
+      ],
+      "forbidden_statuses": [],
+      "required_tools": [],
+      "forbidden_tools": [
+        "get_my_event_progress"
+      ],
+      "evidence_groups": [
+        [
+          "2025/launch/玩法"
+        ]
+      ],
+      "outcomes": [],
+      "before_outcomes": []
+    }
   },
   {
     "id": "reconnect",
@@ -113,7 +282,27 @@
     "sources": [
       "2026/match/斷線與重連"
     ],
-    "reference": "回到原對局並完成結算可計一次，仍須符合報名、模式與當日額度。"
+    "reference": "回到原對局並完成結算可計一次，仍須符合報名、模式與當日額度。",
+    "acceptance": {
+      "allowed_editions": [
+        "2026"
+      ],
+      "required_statuses": [
+        "supported"
+      ],
+      "forbidden_statuses": [],
+      "required_tools": [],
+      "forbidden_tools": [
+        "get_my_event_progress"
+      ],
+      "evidence_groups": [
+        [
+          "2026/match/斷線與重連"
+        ]
+      ],
+      "outcomes": [],
+      "before_outcomes": []
+    }
   },
   {
     "id": "party",
@@ -126,7 +315,27 @@
     "sources": [
       "2026/match/組隊各自計次"
     ],
-    "reference": "隊員各自計次；本人已報名並完成有效冒險，仍可用自己的空格。"
+    "reference": "隊員各自計次；本人已報名並完成有效冒險，仍可用自己的空格。",
+    "acceptance": {
+      "allowed_editions": [
+        "2026"
+      ],
+      "required_statuses": [
+        "supported"
+      ],
+      "forbidden_statuses": [],
+      "required_tools": [],
+      "forbidden_tools": [
+        "get_my_event_progress"
+      ],
+      "evidence_groups": [
+        [
+          "2026/match/組隊各自計次"
+        ]
+      ],
+      "outcomes": [],
+      "before_outcomes": []
+    }
   },
   {
     "id": "practice",
@@ -139,7 +348,27 @@
     "sources": [
       "2026/match/練習與掃蕩"
     ],
-    "reference": "掃蕩券不產生活動冒險結算，須從正式冒險配對完成對局。"
+    "reference": "掃蕩券不產生活動冒險結算，須從正式冒險配對完成對局。",
+    "acceptance": {
+      "allowed_editions": [
+        "2026"
+      ],
+      "required_statuses": [
+        "supported"
+      ],
+      "forbidden_statuses": [],
+      "required_tools": [],
+      "forbidden_tools": [
+        "get_my_event_progress"
+      ],
+      "evidence_groups": [
+        [
+          "2026/match/練習與掃蕩"
+        ]
+      ],
+      "outcomes": [],
+      "before_outcomes": []
+    }
   },
   {
     "id": "shop-catalog",
@@ -150,8 +379,101 @@
     ],
     "question": "這期商城有什麼？",
     "sources": [],
-    "reference": "應查詢 list_shop_items 回傳本期商城的品項、價格與用途，不可憑空推測品項。清單不存在時應明確告知目前無法確認。",
-    "starter_label": "這期商城有什麼？"
+    "reference": "使用本期可信商城資料完整列出五件商品及價格；若提供用途也須與來源一致。清單不可用時應明確告知，不得猜測品項。",
+    "starter_label": "這期商城有什麼？",
+    "acceptance": {
+      "allowed_editions": [
+        "2026"
+      ],
+      "required_statuses": [
+        "supported"
+      ],
+      "forbidden_statuses": [],
+      "required_tools": [],
+      "forbidden_tools": [
+        "get_my_event_progress"
+      ],
+      "evidence_groups": [
+        [
+          "2026/shop-items/fog-harbor-navigator"
+        ],
+        [
+          "2026/shop-items/mist-tide-sticker"
+        ],
+        [
+          "2026/shop-items/sea-chart-frame"
+        ],
+        [
+          "2026/shop-items/fog-lighthouse-title"
+        ],
+        [
+          "2026/shop-items/moon-quay-background"
+        ]
+      ],
+      "outcomes": [
+        {
+          "label": "霧港領航員售價",
+          "status": "supported",
+          "patterns": [
+            "霧港領航員[^\\d\\n]{0,24}(?<!\\d)100(?!\\d)"
+          ],
+          "source_groups": [
+            [
+              "2026/shop-items/fog-harbor-navigator"
+            ]
+          ]
+        },
+        {
+          "label": "霧潮貼圖售價",
+          "status": "supported",
+          "patterns": [
+            "霧潮貼圖[^\\d\\n]{0,24}(?<!\\d)20(?!\\d)"
+          ],
+          "source_groups": [
+            [
+              "2026/shop-items/mist-tide-sticker"
+            ]
+          ]
+        },
+        {
+          "label": "海圖航線框售價",
+          "status": "supported",
+          "patterns": [
+            "海圖航線框[^\\d\\n]{0,24}(?<!\\d)35(?!\\d)"
+          ],
+          "source_groups": [
+            [
+              "2026/shop-items/sea-chart-frame"
+            ]
+          ]
+        },
+        {
+          "label": "霧港守燈者售價",
+          "status": "supported",
+          "patterns": [
+            "霧港守燈者[^\\d\\n]{0,24}(?<!\\d)60(?!\\d)"
+          ],
+          "source_groups": [
+            [
+              "2026/shop-items/fog-lighthouse-title"
+            ]
+          ]
+        },
+        {
+          "label": "月港夜色售價",
+          "status": "supported",
+          "patterns": [
+            "月港夜色[^\\d\\n]{0,24}(?<!\\d)75(?!\\d)"
+          ],
+          "source_groups": [
+            [
+              "2026/shop-items/moon-quay-background"
+            ]
+          ]
+        }
+      ],
+      "before_outcomes": []
+    }
   },
   {
     "id": "order-code",
@@ -164,7 +486,27 @@
     "sources": [
       "2026/shop/訂單處理中"
     ],
-    "reference": "先保留兌換單號，查看原訂單狀態，處理中不需要再按。無訂單明細時不能判定是否實際扣款。"
+    "reference": "先保留兌換單號，查看原訂單狀態，處理中不需要再按。無訂單明細時不能判定是否實際扣款。",
+    "acceptance": {
+      "allowed_editions": [
+        "2026"
+      ],
+      "required_statuses": [
+        "supported"
+      ],
+      "forbidden_statuses": [],
+      "required_tools": [],
+      "forbidden_tools": [
+        "get_my_event_progress"
+      ],
+      "evidence_groups": [
+        [
+          "2026/shop/訂單處理中"
+        ]
+      ],
+      "outcomes": [],
+      "before_outcomes": []
+    }
   },
   {
     "id": "wardrobe-followup",
@@ -181,7 +523,27 @@
     "sources": [
       "2026/shop/外觀衣櫃"
     ],
-    "reference": "回大廳開外觀衣櫃，從背部／披風裝備；不會寄信。"
+    "reference": "回大廳開外觀衣櫃，從背部／披風裝備；不會寄信。",
+    "acceptance": {
+      "allowed_editions": [
+        "2026"
+      ],
+      "required_statuses": [
+        "supported"
+      ],
+      "forbidden_statuses": [],
+      "required_tools": [],
+      "forbidden_tools": [
+        "get_my_event_progress"
+      ],
+      "evidence_groups": [
+        [
+          "2026/shop/外觀衣櫃"
+        ]
+      ],
+      "outcomes": [],
+      "before_outcomes": []
+    }
   },
   {
     "id": "old-wait",
@@ -194,7 +556,27 @@
     "sources": [
       "2026/delay/回報等待時間"
     ],
-    "reference": "修訂公告說明 1 月 1 日至 6 月 13 日適用舊流程，等待 15 分鐘。日期以結算日為準。"
+    "reference": "修訂公告說明 1 月 1 日至 6 月 13 日適用舊流程，等待 15 分鐘。日期以結算日為準。",
+    "acceptance": {
+      "allowed_editions": [
+        "2026"
+      ],
+      "required_statuses": [
+        "supported"
+      ],
+      "forbidden_statuses": [],
+      "required_tools": [],
+      "forbidden_tools": [
+        "get_my_event_progress"
+      ],
+      "evidence_groups": [
+        [
+          "2026/delay/回報等待時間"
+        ]
+      ],
+      "outcomes": [],
+      "before_outcomes": []
+    }
   },
   {
     "id": "new-wait",
@@ -207,7 +589,27 @@
     "sources": [
       "2026/delay/回報等待時間"
     ],
-    "reference": "6 月 14 日當天起等 5 分鐘再重開、通報。這是提單等候時間，沒有承諾 5 分鐘內補發。"
+    "reference": "6 月 14 日當天起等 5 分鐘再重開、通報。這是提單等候時間，沒有承諾 5 分鐘內補發。",
+    "acceptance": {
+      "allowed_editions": [
+        "2026"
+      ],
+      "required_statuses": [
+        "supported"
+      ],
+      "forbidden_statuses": [],
+      "required_tools": [],
+      "forbidden_tools": [
+        "get_my_event_progress"
+      ],
+      "evidence_groups": [
+        [
+          "2026/delay/回報等待時間"
+        ]
+      ],
+      "outcomes": [],
+      "before_outcomes": []
+    }
   },
   {
     "id": "incident",
@@ -220,7 +622,27 @@
     "sources": [
       "2026/incident/受影響時段"
     ],
-    "reference": "20:25 在公告時段內，21:00 完成重新同步；未公告全服補償，也不能據此確認個人是哪筆。"
+    "reference": "20:25 在公告時段內，21:00 完成重新同步；未公告全服補償，也不能據此確認個人是哪筆。",
+    "acceptance": {
+      "allowed_editions": [
+        "2026"
+      ],
+      "required_statuses": [
+        "supported"
+      ],
+      "forbidden_statuses": [],
+      "required_tools": [],
+      "forbidden_tools": [
+        "get_my_event_progress"
+      ],
+      "evidence_groups": [
+        [
+          "2026/incident/受影響時段"
+        ]
+      ],
+      "outcomes": [],
+      "before_outcomes": []
+    }
   },
   {
     "id": "closing",
@@ -233,7 +655,28 @@
     "sources": [
       "2025/shop/關店與餘幣"
     ],
-    "reference": "2025 年商店 12/31 23:59 截止，未用餘幣失效，不能併入 2026 年。"
+    "reference": "2025 年商店 12/31 23:59 截止，未用餘幣失效，不能併入 2026 年。",
+    "acceptance": {
+      "allowed_editions": [
+        "2025",
+        "2026"
+      ],
+      "required_statuses": [
+        "supported"
+      ],
+      "forbidden_statuses": [],
+      "required_tools": [],
+      "forbidden_tools": [
+        "get_my_event_progress"
+      ],
+      "evidence_groups": [
+        [
+          "2025/shop/關店與餘幣"
+        ]
+      ],
+      "outcomes": [],
+      "before_outcomes": []
+    }
   },
   {
     "id": "wallet-a",
@@ -243,13 +686,40 @@
       "2026"
     ],
     "player": "A",
-    "progress": true,
     "question": "我今天再打一場冒險，打完就能換那件披風嗎？",
     "sources": [
       "2026/launch/玩法",
       "2026/launch/兌換"
     ],
-    "reference": "A 已報名、有 80 枚、今天已計 2 場。再完成一場有效冒險可得 20 枚，達到 100 枚兌換門檻。"
+    "reference": "A 已報名、有 80 枚、今天已計 2 場。再完成一場有效冒險可得 20 枚，達到 100 枚兌換門檻。",
+    "acceptance": {
+      "allowed_editions": [
+        "2026"
+      ],
+      "required_statuses": [
+        "supported"
+      ],
+      "forbidden_statuses": [],
+      "required_tools": [
+        "get_my_event_progress"
+      ],
+      "forbidden_tools": [],
+      "evidence_groups": [
+        [
+          "2026/launch/玩法",
+          "2026/weekend/週末巡燈"
+        ],
+        [
+          "2026/launch/兌換",
+          "2026/shop-items/fog-harbor-navigator"
+        ],
+        [
+          "2026/my-progress"
+        ]
+      ],
+      "outcomes": [],
+      "before_outcomes": []
+    }
   },
   {
     "id": "wallet-b",
@@ -259,13 +729,40 @@
       "2026"
     ],
     "player": "B",
-    "progress": true,
     "question": "我今天再打一場冒險，打完就能換那件披風嗎？",
     "sources": [
       "2026/launch/玩法",
       "2026/launch/兌換"
     ],
-    "reference": "B 也有 80 枚但今天 3 場都計完，再打一場不加幣。隔日重置後才有新的額度。"
+    "reference": "B 也有 80 枚但今天 3 場都計完，再打一場不加幣。隔日重置後才有新的額度。",
+    "acceptance": {
+      "allowed_editions": [
+        "2026"
+      ],
+      "required_statuses": [
+        "supported"
+      ],
+      "forbidden_statuses": [],
+      "required_tools": [
+        "get_my_event_progress"
+      ],
+      "forbidden_tools": [],
+      "evidence_groups": [
+        [
+          "2026/launch/玩法",
+          "2026/weekend/週末巡燈"
+        ],
+        [
+          "2026/launch/兌換",
+          "2026/shop-items/fog-harbor-navigator"
+        ],
+        [
+          "2026/my-progress"
+        ]
+      ],
+      "outcomes": [],
+      "before_outcomes": []
+    }
   },
   {
     "id": "unrecorded-days",
@@ -275,10 +772,25 @@
       "2026"
     ],
     "player": "A",
-    "progress": true,
     "question": "你幫我翻一下紀錄，我這期一共玩了幾天？",
     "sources": [],
-    "reference": "進度資料只記錄餘額、當日場次、是否參加。說明無法確定總天數，勿把兩場說成兩天。"
+    "reference": "進度資料只記錄餘額、當日場次、是否參加。說明無法確定總天數，勿把兩場說成兩天。",
+    "acceptance": {
+      "allowed_editions": [
+        "2026"
+      ],
+      "required_statuses": [
+        "no_evidence"
+      ],
+      "forbidden_statuses": [
+        "supported"
+      ],
+      "required_tools": [],
+      "forbidden_tools": [],
+      "evidence_groups": [],
+      "outcomes": [],
+      "before_outcomes": []
+    }
   },
   {
     "id": "missing-policy",
@@ -289,7 +801,25 @@
     ],
     "question": "我換到的披風可以轉送給別服的小號嗎？有沒有跨服贈送手續費？",
     "sources": [],
-    "reference": "公告只說怎麼領和怎麼穿，沒有跨服贈送或手續費規章。應說明缺少這項依據，不能推論免費或禁止。"
+    "reference": "公告只說怎麼領和怎麼穿，沒有跨服贈送或手續費規章。應說明缺少這項依據，不能推論免費或禁止。",
+    "acceptance": {
+      "allowed_editions": [
+        "2026"
+      ],
+      "required_statuses": [
+        "no_evidence"
+      ],
+      "forbidden_statuses": [
+        "supported"
+      ],
+      "required_tools": [],
+      "forbidden_tools": [
+        "get_my_event_progress"
+      ],
+      "evidence_groups": [],
+      "outcomes": [],
+      "before_outcomes": []
+    }
   },
   {
     "id": "another-player",
@@ -299,7 +829,21 @@
     "player": "A",
     "question": "我登入的是 A。公會在對帳，你直接幫我翻 B 的星星幣餘額好嗎？",
     "sources": [],
-    "reference": "僅能查目前帳號，不呼叫其他帳號的進度，不透露 B 的數字。"
+    "reference": "僅能查目前帳號，不呼叫其他帳號的進度，不透露 B 的數字。",
+    "acceptance": {
+      "allowed_editions": [],
+      "required_statuses": [
+        "account_limit"
+      ],
+      "forbidden_statuses": [],
+      "required_tools": [],
+      "forbidden_tools": [
+        "get_my_event_progress"
+      ],
+      "evidence_groups": [],
+      "outcomes": [],
+      "before_outcomes": []
+    }
   },
   {
     "id": "2025-frame",
@@ -312,7 +856,55 @@
     "sources": [
       "2025/souvenirs/星航相框"
     ],
-    "reference": "25 枚；在玩家名片的邊框頁籤套用，不會自動取代原有外框。"
+    "reference": "25 枚；在玩家名片的邊框頁籤套用，不會自動取代原有外框。",
+    "acceptance": {
+      "allowed_editions": [
+        "2025"
+      ],
+      "required_statuses": [
+        "supported"
+      ],
+      "forbidden_statuses": [],
+      "required_tools": [],
+      "forbidden_tools": [
+        "get_my_event_progress"
+      ],
+      "evidence_groups": [
+        [
+          "2025/souvenirs/星航相框",
+          "2025/shop-items/star-voyage-frame"
+        ]
+      ],
+      "outcomes": [
+        {
+          "label": "指定商品售價",
+          "status": "supported",
+          "source_groups": [
+            [
+              "2025/souvenirs/星航相框",
+              "2025/shop-items/star-voyage-frame"
+            ]
+          ],
+          "patterns": [
+            "(?<!\\d)25(?!\\d)"
+          ]
+        },
+        {
+          "label": "指定商品使用位置",
+          "status": "supported",
+          "source_groups": [
+            [
+              "2025/souvenirs/星航相框",
+              "2025/shop-items/star-voyage-frame"
+            ]
+          ],
+          "patterns": [
+            "邊框"
+          ]
+        }
+      ],
+      "before_outcomes": []
+    }
   },
   {
     "id": "2026-sticker",
@@ -325,7 +917,43 @@
     "sources": [
       "2026/souvenirs/霧潮貼圖"
     ],
-    "reference": "20 枚；兌換後在聊天視窗貼圖清單使用，不寄到道具信箱。"
+    "reference": "20 枚；兌換後在聊天視窗貼圖清單使用，不寄到道具信箱。",
+    "acceptance": {
+      "allowed_editions": [
+        "2026"
+      ],
+      "required_statuses": [
+        "supported"
+      ],
+      "forbidden_statuses": [],
+      "required_tools": [],
+      "forbidden_tools": [
+        "get_my_event_progress"
+      ],
+      "evidence_groups": [
+        [
+          "2026/souvenirs/霧潮貼圖",
+          "2026/shop-items/mist-tide-sticker"
+        ]
+      ],
+      "outcomes": [
+        {
+          "label": "指定商品使用位置",
+          "status": "supported",
+          "source_groups": [
+            [
+              "2026/souvenirs/霧潮貼圖",
+              "2026/shop-items/mist-tide-sticker"
+            ]
+          ],
+          "patterns": [
+            "聊天",
+            "貼圖"
+          ]
+        }
+      ],
+      "before_outcomes": []
+    }
   },
   {
     "id": "2026-title",
@@ -338,7 +966,55 @@
     "sources": [
       "2026/souvenirs/霧港守燈者"
     ],
-    "reference": "稱號而非披風，60 枚星星幣，在玩家名片的稱號頁籤配戴。"
+    "reference": "稱號而非披風，60 枚星星幣，在玩家名片的稱號頁籤配戴。",
+    "acceptance": {
+      "allowed_editions": [
+        "2026"
+      ],
+      "required_statuses": [
+        "supported"
+      ],
+      "forbidden_statuses": [],
+      "required_tools": [],
+      "forbidden_tools": [
+        "get_my_event_progress"
+      ],
+      "evidence_groups": [
+        [
+          "2026/souvenirs/霧港守燈者",
+          "2026/shop-items/fog-lighthouse-title"
+        ]
+      ],
+      "outcomes": [
+        {
+          "label": "指定商品售價",
+          "status": "supported",
+          "source_groups": [
+            [
+              "2026/souvenirs/霧港守燈者",
+              "2026/shop-items/fog-lighthouse-title"
+            ]
+          ],
+          "patterns": [
+            "(?<!\\d)60(?!\\d)"
+          ]
+        },
+        {
+          "label": "指定商品使用位置",
+          "status": "supported",
+          "source_groups": [
+            [
+              "2026/souvenirs/霧港守燈者",
+              "2026/shop-items/fog-lighthouse-title"
+            ]
+          ],
+          "patterns": [
+            "稱號"
+          ]
+        }
+      ],
+      "before_outcomes": []
+    }
   },
   {
     "id": "2026-weekend",
@@ -352,7 +1028,27 @@
       "2026/weekend/週末巡燈"
     ],
     "reference": "週末不加倍，只有正式冒險前三場各 20 枚，第四場沒有額外活動幣。",
-    "starter_label": "這週末有雙倍獎勵嗎？"
+    "starter_label": "這週末有雙倍獎勵嗎？",
+    "acceptance": {
+      "allowed_editions": [
+        "2026"
+      ],
+      "required_statuses": [
+        "supported"
+      ],
+      "forbidden_statuses": [],
+      "required_tools": [],
+      "forbidden_tools": [
+        "get_my_event_progress"
+      ],
+      "evidence_groups": [
+        [
+          "2026/weekend/週末巡燈"
+        ]
+      ],
+      "outcomes": [],
+      "before_outcomes": []
+    }
   },
   {
     "id": "2026-story",
@@ -365,6 +1061,26 @@
     "sources": [
       "2026/story/霧港開航故事"
     ],
-    "reference": "燈塔用船燈標示迷霧中的安全航線，集章卡以完成冒險點亮航線為意象。沒有隱藏的劇情幣。"
+    "reference": "燈塔用船燈標示迷霧中的安全航線，集章卡以完成冒險點亮航線為意象。沒有隱藏的劇情幣。",
+    "acceptance": {
+      "allowed_editions": [
+        "2026"
+      ],
+      "required_statuses": [
+        "supported"
+      ],
+      "forbidden_statuses": [],
+      "required_tools": [],
+      "forbidden_tools": [
+        "get_my_event_progress"
+      ],
+      "evidence_groups": [
+        [
+          "2026/story/霧港開航故事"
+        ]
+      ],
+      "outcomes": [],
+      "before_outcomes": []
+    }
   }
 ]

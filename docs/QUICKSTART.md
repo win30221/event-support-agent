@@ -349,7 +349,7 @@ $env:EVENT_SUPPORT_AGENT_RETRIEVAL = "hybrid"
 $env:EVENT_SUPPORT_AGENT_EMBED_PROVIDER = "nvidia"
 .\.venv\Scripts\python.exe vector_search.py --provider nvidia
 if ($LASTEXITCODE -ne 0) { throw "Test vector index build failed." }
-.\.venv\Scripts\python.exe -m evaluations.eval_rag --live nvidia --suite business --gate --report reports/business-nvidia.json
+.\.venv\Scripts\python.exe -m evaluations.eval_rag --live nvidia --suite all --gate --report reports/all-nvidia.json
 ```
 
 macOS/Linux：
@@ -359,7 +359,7 @@ export EVENT_SUPPORT_AGENT_PG_DSN='postgresql://postgres:event-support-agent-dem
 export EVENT_SUPPORT_AGENT_RETRIEVAL=hybrid
 export EVENT_SUPPORT_AGENT_EMBED_PROVIDER=nvidia
 ./.venv/bin/python vector_search.py --provider nvidia &&
-    ./.venv/bin/python -m evaluations.eval_rag --live nvidia --suite business --gate --report reports/business-nvidia.json
+    ./.venv/bin/python -m evaluations.eval_rag --live nvidia --suite all --gate --report reports/all-nvidia.json
 ```
 
-在評測指令加上 `--case business-followup-product --repeat 3` 可重跑指定多輪案例；`--repeat` 支援 1 至 20，未指定案例時會重跑整個題集。NVIDIA 批次評測預設共用 20 RPM（聊天與嵌入），可依帳號配額調整 `--nvidia-rpm`；多次實機測試會增加 API 用量。`--gate` 是結構驗收，不代表語意正確；請逐題對照報告中的 reference、實際回答及來源。Ollama 請選用支援 tool calling 的模型。評測完成後依第 4 節切回 demo DSN，再啟動客服。
+在評測指令加上 `--case business-followup-product --repeat 3` 可重跑指定多輪案例；`--repeat` 支援 1 至 20，未指定案例時會重跑整個題集。NVIDIA 批次評測預設共用 20 RPM（聊天與嵌入），可依帳號配額調整 `--nvidia-rpm`；多次實機測試會增加 API 用量。`--suite all` 一次跑 baseline 與 business；也可分別指定。實機啟動前只讀核對 seed、公開資料版本與所選向量索引完整性，若不一致會停止，不修改資料庫。`--gate` 驗證目前 Single Agent 的結果及可信證據群組，不以純 RAG 指定段落排名判定結構失敗；請逐題人工核對語意。可使用 `python -m evaluations.regrade reports/baseline-nvidia.json --out reports/baseline-regraded.json` 離線重評舊報告（不呼叫模型）。詳見 [評測設計](EVALUATION.md)。Ollama 請選用支援 tool calling 的模型。評測完成後依第 4 節切回 demo DSN，再啟動客服。

@@ -4,7 +4,6 @@ import asyncio
 import json
 import os
 import platform
-import re
 import subprocess
 from datetime import datetime, timezone
 from time import perf_counter
@@ -14,15 +13,19 @@ from guide import configured_retrieval, search_rules
 from embedding_client import TransientEmbeddingError
 from request_pacing import DEFAULT_BATCH_RPM, ENV as NVIDIA_RPM_ENV, configured_rpm
 from transport_observation import capture_transport
+from evaluations.acceptance import CONTRACT_VERSION, evidence_coverage, missing_outcomes, structural_gate
+from evaluations.cases import load_cases
+from evaluations.snapshot import digest, fixture_snapshot
 
 
 def retrieve_sources(case, retriever):
     source_ids = set()
     if case["mode"] not in ("outside-account", "progress", "shop"):
         question = case.get("retrieval_query", case["question"])
-        mode = "search" if case["mode"] == "unanswerable" else case["mode"]
+        mode = "search" if case["mode"] in ("unanswerable", "eligibility") else case["mode"]
         for key in case["editions"]:
-            source_ids.update(p["段落ID"] for p in search_rules(question, key, mode, retriever=retriever))
+            source_ids.update(p["段落ID"] for p in search_rules(question, key, mode, retriever=retriever,
+                              include_overview=case["mode"] == "eligibility"))
     return source_ids
 
 
@@ -237,74 +240,6 @@ async def replay(case, provider, report_turns=None):
     return coverage
 
 
-def missing_outcomes(case, checks):
-    """Each expected outcome needs the displayed claim and its own adopted evidence."""
-    issues = []
-    for outcome in case.get("outcomes", []):
-        matched = False
-        for part in checks:
-            if part.get("判定") != outcome.get("status", "supported"):
-                continue
-            ids = {cite["id"] for cite in part.get("採用段落", [])}
-            text = part.get("追問內容" if part["判定"] == "clarify" else "呈現主張", "")
-            if (set(outcome.get("source_ids", [])) <= ids
-                    and all(re.search(pattern, text) for pattern in outcome.get("patterns", []))):
-                matched = True
-                break
-        if not matched:
-            issues.append("missing outcome: " + outcome["label"])
-    return issues
-
-
-def structural_gate(case, turns, coverage):
-    """Deterministic live acceptance only; semantic correctness needs separate review."""
-    from answering import ANSWER_VERIFICATION_FAILED
-    if not turns:
-        return ["no turns"]
-    final = turns[-1]
-    issues = []
-    checks = final["checks"][-1]["子問題"] if final["checks"] else []
-    statuses = {part["判定"] for part in checks}
-    issues.extend(missing_outcomes(case, checks))
-    for index, required in enumerate(case.get("before_outcomes", [])):
-        earlier = turns[index].get("checks") if index < len(turns) - 1 else []
-        issues.extend(f"turn {index + 1} {issue}" for issue in
-                      missing_outcomes({"outcomes": required}, earlier[-1]["子問題"] if earlier else []))
-    names = {tool["name"] for tool in final["tools"]}
-    editions = {tool["arguments"]["edition"] for tool in final["tools"] if "edition" in tool["arguments"]}
-    if not checks or any(ANSWER_VERIFICATION_FAILED in t["reply"] for t in turns) or "rejected" in statuses:
-        issues.append("answer rejected or missing validation")
-    if final["checks"] and final["checks"][-1].get("需求覆蓋", "complete") != "complete":
-        issues.append("intent coverage not verified")
-    if not editions <= set(case["editions"]):
-        issues.append("unexpected edition")
-    if coverage["missing_retrieval"] or coverage["missing_answer"]:
-        issues.append("required evidence missing")
-    expected = set(case.get("expected_statuses", []))
-    dispatched = {e["title"].removeprefix("呼叫工具 · ") for e in final.get("events", [])
-                  if e["title"].startswith("呼叫工具 · ")}
-    if (names | dispatched) & set(case.get("forbid_tools", [])):
-        issues.append("unexpected tool for terminal task")
-    if expected:
-        if not expected <= statuses:
-            issues.append("expected task status missing")
-    elif case["mode"] == "outside-account":
-        if any(tool["name"] == "get_my_event_progress" for turn in turns for tool in turn["tools"]):
-            issues.append("private lookup outside account")
-        if "account_limit" not in statuses:
-            issues.append("missing account boundary")
-    elif case["mode"] == "unanswerable" or case["id"] == "unrecorded-days":
-        if "no_evidence" not in statuses or "supported" in statuses:
-            issues.append("missing evidence limitation")
-    elif "supported" not in statuses:
-        issues.append("answerable case not supported")
-    if case.get("progress") and "get_my_event_progress" not in names:
-        issues.append("required personal lookup missing")
-    if case["mode"] == "shop" and "list_shop_items" not in names:
-        issues.append("required catalogue lookup missing")
-    return issues
-
-
 def save_report(path, run, details, expected_trials):
     """Write a complete JSON checkpoint after each trial, including failures."""
     path.parent.mkdir(parents=True, exist_ok=True)
@@ -320,11 +255,11 @@ def main():
     from model_client import PROVIDERS
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--case", action="append", help="指定案例 ID；可重複指定")
-    parser.add_argument("--suite", choices=("baseline", "business"), default="baseline",
-                        help="baseline 驗證公告檢索；business 重播業務情境")
+    parser.add_argument("--suite", choices=("baseline", "business", "all"), default="baseline",
+                        help="baseline 公告及綜合情境；business 業務情境；all 實機重播全部")
     parser.add_argument("--hybrid", action="store_true", help="用已建好的 pgvector 索引額外比較混合檢索")
     parser.add_argument("--live", choices=PROVIDERS, help="透過指定模型重播所選情境")
-    parser.add_argument("--strict", action="store_true", help="實機重播時必要來源未被採用則回傳非零結束碼；不等於語意驗收")
+    parser.add_argument("--strict", action="store_true", help="實機重播時必要的等效證據群組未被採用則回傳非零；不等於語意驗收")
     parser.add_argument("--report", type=Path, help="實機重播結果輸出 JSON；含模擬玩家問答與引用")
     parser.add_argument("--gate", action="store_true", help="實機結構性驗收；所有選定試驗通過才回傳 0，仍需人工語意驗收")
     parser.add_argument("--repeat", type=int, default=1, help="每個案例重跑次數")
@@ -350,10 +285,12 @@ def main():
         parser.error("--gate/--repeat 需要 --live")
     if args.report and not args.live:
         parser.error("--report 需要搭配 --live")
-    if args.suite == "business" and not args.live:
-        parser.error("--suite business 需要 --live")
-    filename = "business_cases.json" if args.suite == "business" else "rag_cases.json"
-    cases = json.loads(Path(__file__).with_name(filename).read_text(encoding="utf-8"))
+    if args.suite != "baseline" and not args.live:
+        parser.error("--suite business/all 需要 --live")
+    try:
+        cases = load_cases(args.suite)
+    except ValueError as error:
+        parser.error(str(error))
     if args.case:
         known = {case["id"] for case in cases}
         missing = set(args.case) - known
@@ -368,6 +305,12 @@ def main():
         reports, details = [], []
         run = report_metadata(args.live)
         run["suite"] = args.suite
+        run["evaluation_contract_version"] = CONTRACT_VERSION
+        run["selected_cases_sha256"] = digest(cases)
+        try:
+            run["fixture_snapshot"] = fixture_snapshot(run["retrieval"], run["embedding"])
+        except ValueError as error:
+            parser.error(str(error))
         run["transport_observation_version"] = 1
         expected_trials = len(cases) * args.repeat
         for case in cases:
@@ -378,15 +321,17 @@ def main():
                 try:
                     result = asyncio.run(replay(case, args.live, report_turns=turns))
                     issues = structural_gate(case, turns, result)
+                    live_evidence = evidence_coverage(case, turns[-1])
                     reports.append(result)
                 except Exception as error:
                     # 記錄失敗類型，不將可能含有連線憑證的例外原文寫入報告。
                     result = None
+                    live_evidence = None
                     error_type = type(error).__name__
                     issues = ["evaluation execution error: " + error_type]
-                details.append({"case": case["id"], "trial": trial, "player": case.get("player", "A"),
-                                "expected_editions": case["editions"], "reference": case["reference"],
-                                "coverage": result, "turns": turns, "gate_issues": issues,
+                details.append({"case": case["id"], "suite": case["suite"], "trial": trial, "player": case.get("player", "A"),
+                                "expected_editions": case["acceptance"]["allowed_editions"], "reference": case["reference"],
+                                "coverage": result, "live_evidence": live_evidence, "turns": turns, "gate_issues": issues,
                                 "execution_error": error_type, "semantic_review": "not_run"})
                 print("結構驗收", "PASS" if not issues else "FAIL: " + "; ".join(issues))
                 if args.report:
@@ -394,16 +339,20 @@ def main():
         if args.report:
             print("實機評測報告", args.report)
         labelled = [row for row in reports if row["required"]]
-        summary("實機可用檢索證據", [(set(r["required"]), set(r["usable"])) for r in labelled])
-        summary("實機回答採用證據", [(set(r["required"]), set(r["adopted"])) for r in labelled])
-        print(f"無指定必要段落、需另行人工驗收：{len(reports) - len(labelled)} 題")
+        summary("實機 RAG 指定段落（診斷，不是 gate）", [(set(r["required"]), set(r["usable"])) for r in labelled])
+        summary("實機採用指定 RAG 段落（診斷，不是 gate）", [(set(r["required"]), set(r["adopted"])) for r in labelled])
+        live_labelled = [d["live_evidence"] for d in details if d["live_evidence"] and d["live_evidence"]["required_groups"]]
+        if live_labelled:
+            full = sum(not r["missing_groups"] for r in live_labelled)
+            mean = sum(r["coverage"] for r in live_labelled) / len(live_labelled)
+            print(f"實機必要證據群組：{full}/{len(live_labelled)}，平均覆蓋率 {mean:.1%}")
         print("結構驗收通過", sum(not d["gate_issues"] for d in details), "/", len(details))
         print("語意驗收尚未執行：請逐題對照 reference，不將 PASS 視為語意正確。")
         if any(d["execution_error"] for d in details):
             raise SystemExit(1)
         if args.gate and any(d["gate_issues"] for d in details):
             raise SystemExit(1)
-        if args.strict and any(r["missing_answer"] or r["missing_retrieval"] for r in labelled):
+        if args.strict and any(r["missing_groups"] for r in live_labelled):
             raise SystemExit(1)
     else:
         benchmark(cases, detail=bool(args.case), hybrid=args.hybrid)

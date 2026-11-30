@@ -80,13 +80,13 @@ python -m pip check
 python -m evaluations.eval_rag
 ```
 
-最後一行是 BM25 檢索評測。可再執行 `python -m evaluations.eval_rag --hybrid` 比較已建索引的混合檢索。設定好聊天與嵌入服務後，以下以 NVIDIA 重播業務題集：
+最後一行是 BM25 檢索評測。可再執行 `python -m evaluations.eval_rag --hybrid` 比較已建索引的混合檢索。設定好聊天與嵌入服務後，以下以 NVIDIA 重播全部 43 個情境（單獨題集仍可使用 baseline 或 business）：
 
 ```bash
-python -m evaluations.eval_rag --live nvidia --suite business --gate --report reports/business-nvidia.json
+python -m evaluations.eval_rag --live nvidia --suite all --gate --report reports/all-nvidia.json
 ```
 
-可將 `--live nvidia` 改成 `--live ollama` 或 `--live openai`，並依所選服務完成設定。使用 `--repeat` 重複執行，或 `--case` 指定案例。實機報告記錄工具、來源覆蓋、模型請求、Token 及耗時；結構驗收通過仍須人工比對語意與內容完整性。
+可將 `--live nvidia` 改成 `--live ollama` 或 `--live openai`，並依所選服務完成設定。使用 `--repeat` 重複執行，或 `--case` 指定案例。實機報告區分指定 RAG 段落診斷與最終可接受證據群組，記錄工具、模型請求、Token、耗時與 fixture 指紋；結構驗收通過仍須人工比對語意與內容完整性。詳細驗收契約、舊報告重評及資料庫一致性見 [評測設計](docs/EVALUATION.md)。
 
 ## 文件
 

@@ -18,3 +18,5 @@
 - 模型只產生短來源 ID，主機回填真實原文；不得將引用存在性當成語意證明。真實模型結構驗收與人工語意驗收皆須記錄；無實機環境時不可宣稱完成。
 
 測試步驟見 [docs/QUICKSTART.md](docs/QUICKSTART.md#8-測試)。
+
+評測契約維護見 [docs/EVALUATION.md](docs/EVALUATION.md)。離線 RAG 指定段落不等於實機必要證據；所有題目應有明確的 live acceptance，不以舊意圖分類、固定工具路由或來源別名硬編碼 Agent。變更評測契約時保留原始報告並記錄版本；相同資料、問題及模型設定才適合比較。
